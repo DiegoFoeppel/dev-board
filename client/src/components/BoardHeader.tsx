@@ -17,6 +17,7 @@ export function BoardHeader({
   searchRef,
   onNew,
   onEdit,
+  onHelp,
 }: {
   project: ProjectDTO;
   counts: StatusCounts;
@@ -29,6 +30,7 @@ export function BoardHeader({
   searchRef: RefObject<HTMLInputElement | null>;
   onNew: () => void;
   onEdit: () => void;
+  onHelp: () => void;
 }) {
   const pct = progressPercent(counts);
   const pill = (active: boolean) =>
@@ -53,6 +55,9 @@ export function BoardHeader({
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1">
+          <Button onClick={onHelp} title="Atalhos (?)" aria-label="Atalhos de teclado">
+            ?
+          </Button>
           <Button onClick={onEdit}>Editar</Button>
           <Button variant="primary" onClick={onNew}>
             Novo card <Kbd>C</Kbd>

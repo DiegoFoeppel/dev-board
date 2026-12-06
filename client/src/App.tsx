@@ -3,6 +3,7 @@ import { STATUSES, type CardType, type Status } from "@shared/constants";
 import { filterCards, groupByStatus } from "@shared/rules";
 import { Board } from "./components/Board";
 import { BoardHeader } from "./components/BoardHeader";
+import { HelpModal } from "./components/HelpModal";
 import { CardDrawer } from "./components/CardDrawer";
 import { NewCardModal } from "./components/NewCardModal";
 import { ProjectDialog } from "./components/ProjectDialog";
@@ -83,6 +84,7 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [openId, setOpenId] = useState<number | null>(null);
   const [newIn, setNewIn] = useState<Status | null>(null);
+  const [help, setHelp] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const cards = data?.cards;
@@ -95,7 +97,7 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
 
   // atalhos de teclado do board
   const stateRef = useRef({ visible, selectedId, modalOpen: false, cards });
-  stateRef.current = { visible, selectedId, modalOpen: openId !== null || newIn !== null, cards };
+  stateRef.current = { visible, selectedId, modalOpen: openId !== null || newIn !== null || help, cards };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = stateRef.current;
@@ -105,6 +107,9 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
       if (key === "c" || key === "n") {
         e.preventDefault();
         setNewIn("todo");
+      } else if (e.key === "?") {
+        e.preventDefault();
+        setHelp(true);
       } else if (key === "/") {
         e.preventDefault();
         searchRef.current?.focus();
@@ -160,6 +165,7 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
         searchRef={searchRef}
         onNew={() => setNewIn("todo")}
         onEdit={onEditProject}
+        onHelp={() => setHelp(true)}
       />
       <Board
         allCards={data.cards}
@@ -171,6 +177,7 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
         onMove={onMove}
         onAdd={setNewIn}
       />
+      {help && <HelpModal onClose={() => setHelp(false)} />}
       {newIn && (
         <NewCardModal
           status={newIn}
