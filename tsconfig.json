@@ -13,7 +13,7 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "types": ["node", "vite/client"],
-    "paths": { "@shared/*": ["./shared/*"] }
+    "paths": { "@shared/*": ["./shared/*"], "@/*": ["./client/src/*"] }
   },
   "include": ["client", "server", "shared", "vitest.config.ts", "drizzle.config.ts"]
 }
