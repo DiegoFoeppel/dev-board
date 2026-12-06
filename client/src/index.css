@@ -1,47 +1,101 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tema único (dark). Tokens no padrão shadcn + 3 camadas de superfície:
+   background (#09090B) -> column (#111114) -> card (#18181B) */
+:root {
+  --radius: 0.5rem;
+  --background: #09090b;
+  --foreground: #fafafa;
+  --column: #111114;
+  --card: #18181b;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #6366f1;
+  --primary-foreground: #ffffff;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #1f1f23;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #ef4444;
+  --success: #10b981;
+  --warning: #f59e0b;
+  --border: #27272a;
+  --input: #27272a;
+  --ring: #6366f1;
+  --sidebar: #0c0c0f;
+}
 
 @theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-column: var(--column);
   --color-card: var(--card);
-  --color-muted: var(--muted);
-  --color-subtle: var(--subtle);
-  --color-border: var(--border);
-  --color-accent: var(--accent);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
-  --color-danger: var(--danger);
-  --color-warn: var(--warn);
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
 }
 
-:root {
-  --background: #0b0c0f;
-  --foreground: #e6e7ea;
-  --card: #14161b;
-  --muted: #8b8f98;
-  --subtle: #1b1e25;
-  --border: #23262e;
-  --accent: #1f232c;
-  --primary: #7c8cff;
-  --danger: #ef6a6a;
-  --warn: #f0b04a;
-  color-scheme: dark;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: #2a2a30 transparent;
+  }
+  html {
+    font-size: 16px;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background font-sans text-sm text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
 }
 
-html, body, #root { height: 100%; }
-body { background: var(--background); color: var(--foreground); font-family: var(--font-sans); font-size: 13px; -webkit-font-smoothing: antialiased; }
-* { scrollbar-width: thin; scrollbar-color: #2a2e38 transparent; }
-button { cursor: pointer; }
-:focus-visible { outline: 1px solid var(--primary); outline-offset: 1px; }
-
-.md { line-height: 1.55; word-break: break-word; }
-.md > * + * { margin-top: 0.6em; }
-.md h1, .md h2, .md h3 { font-weight: 600; }
-.md h1 { font-size: 1.25em; } .md h2 { font-size: 1.1em; }
-.md ul { list-style: disc; padding-left: 1.3em; } .md ol { list-style: decimal; padding-left: 1.3em; }
-.md a { color: var(--primary); text-decoration: underline; }
-.md code { font-family: var(--font-mono); background: var(--accent); padding: 0.1em 0.35em; border-radius: 4px; font-size: 0.92em; }
-.md pre { background: var(--subtle); border: 1px solid var(--border); padding: 0.7em 0.9em; border-radius: 6px; overflow-x: auto; }
+/* Markdown das notas (react-markdown, sem HTML cru) */
+.md { line-height: 1.6; overflow-wrap: anywhere; }
+.md > * + * { margin-top: 0.75em; }
+.md h1, .md h2, .md h3 { font-weight: 600; letter-spacing: -0.01em; }
+.md h1 { font-size: 1.25rem; }
+.md h2 { font-size: 1.125rem; }
+.md h3 { font-size: 1rem; }
+.md ul { list-style: disc; padding-left: 1.4em; }
+.md ol { list-style: decimal; padding-left: 1.4em; }
+.md a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.md code { font-family: var(--font-mono); background: var(--secondary); padding: 0.1em 0.4em; border-radius: 4px; font-size: 0.875em; }
+.md pre { background: var(--column); border: 1px solid var(--border); padding: 0.8em 1em; border-radius: var(--radius); overflow-x: auto; }
 .md pre code { background: none; padding: 0; }
-.md blockquote { border-left: 2px solid var(--border); padding-left: 0.8em; color: var(--muted); }
+.md blockquote { border-left: 2px solid var(--border); padding-left: 0.9em; color: var(--muted-foreground); }
