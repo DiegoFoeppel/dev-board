@@ -10,7 +10,7 @@ Kanban pessoal, minimalista e keyboard-first para gerenciar projetos de código.
 > Documentos do projeto: [spec.md](spec.md) (produto), [CLAUDE.md](CLAUDE.md) (regras para desenvolvimento), [REVIEW.md](REVIEW.md) (estado e backlog).
 
 ## Stack
-React + TypeScript + Vite + Tailwind · `@dnd-kit` · TanStack Query v5 · Express · Drizzle ORM (`pg`) · Zod · PostgreSQL · Vitest.
+React + TypeScript + Vite + Tailwind + shadcn/ui (Radix, lucide, sonner; Inter + JetBrains Mono) · `@dnd-kit` · TanStack Query v5 · Express · Drizzle ORM (`pg`) · Zod · PostgreSQL · Vitest.
 
 ## Como rodar
 
