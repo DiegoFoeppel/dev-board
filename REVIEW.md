@@ -36,6 +36,12 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 - [x] **T10** Drawer: mostrar data de criação/conclusão e indicador "salvo"
 
 - [x] **T11** (descoberta no loop) Refetch de projetos quando o slug da URL não está na lista
+- [x] **T12** (auditoria) Modo produção verificado: `npm run build` + `npm start` serve client, fallback SPA, assets e `/api/*` corretamente (sem mudanças de código)
+
+## Ideias futuras (não priorizadas)
+- [ ] Acessibilidade dos modais/drawer (`role=dialog`, foco preso, retorno de foco)
+- [ ] Testes de componentes do client (Vitest + Testing Library) para atalhos e DnD
+- [ ] Rodar migrations automaticamente em `npm start` (opcional)
 
 ## Descartado / fora de escopo
 - [-] Tratar corrida de slug (violação de unique) — app single-user, sem concorrência real.
@@ -55,3 +61,4 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 | 2026-12-06 | T10 drawer: datas e status de salvamento | `909bfa8` |
 | 2026-12-06 | T9 dica de board vazio | `f27b637` |
 | 2026-12-06 | T11 refetch de projetos com slug desconhecido | `d37fd1e` |
+| 2026-12-06 | T12 auditoria do modo produção (sem código) | — |
