@@ -1,11 +1,21 @@
+import { Copy, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import { PRIORITIES, TYPES, STATUS_LABELS, type CardType, type Priority } from "@shared/constants";
 import { checkoutCommand, isSafeBranchName } from "@shared/rules";
 import type { CardDTO, ChecklistItem } from "@shared/schemas";
-import { cn } from "../lib/cn";
-import { showToast } from "../lib/toast";
-import { Button, copyText, inputCls, Kbd, Modal } from "./ui";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Separator } from "@/components/ui/separator";
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
+import { Textarea } from "@/components/ui/textarea";
+import { copyText } from "@/lib/clipboard";
+import { showToast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
 
 type Patch = Partial<Pick<CardDTO, "title" | "type" | "priority" | "branchName" | "notes" | "checklist">>;
 
@@ -53,6 +63,11 @@ export function CardDrawer({
   };
   useEffect(() => flush, []);
 
+  const close = () => {
+    flush();
+    onClose();
+  };
+
   const branchInvalid = branch.trim() !== "" && !isSafeBranchName(branch.trim());
 
   const setList = (next: ChecklistItem[]) => {
@@ -66,171 +81,199 @@ export function CardDrawer({
     setNewItem("");
   };
   const done = checklist.filter((i) => i.done).length;
-  const label = "mb-1 block text-[11px] text-muted";
 
   return (
-    <Modal side onClose={() => (flush(), onClose())}>
-      <div className="space-y-4 p-5">
-        <div className="flex items-center justify-between text-[11px] text-muted">
-          <span>
+    <Sheet open onOpenChange={(o) => !o && close()}>
+      <SheetContent side="right" showCloseButton={false} className="w-full gap-0 overflow-y-auto p-0 sm:max-w-[30rem]">
+        <SheetTitle className="sr-only">{card.title}</SheetTitle>
+        <SheetDescription className="sr-only">Editar card</SheetDescription>
+
+        <div className="flex items-center justify-between border-b border-border px-6 py-4">
+          <span className="font-mono text-xs text-muted-foreground">
             #{card.id} · {STATUS_LABELS[card.status]}
           </span>
-          <span className="flex items-center gap-3">
+          <div className="flex items-center gap-3 text-sm">
             {saveState !== "idle" && (
-              <span className={saveState === "saved" ? "text-emerald-400" : "text-warn"}>
+              <span className={saveState === "saved" ? "text-success" : "text-warning"}>
                 {saveState === "saved" ? "Salvo" : "Salvando…"}
               </span>
             )}
-            <span className="flex items-center gap-1">
-              <Kbd>Esc</Kbd> fechar
-            </span>
-          </span>
-        </div>
-
-        <input
-          className={cn(inputCls, "border-transparent bg-transparent px-0 text-[16px] font-semibold focus:border-transparent")}
-          value={title}
-          onChange={(e) => {
-            setTitle(e.target.value);
-            if (e.target.value.trim()) queue({ title: e.target.value.trim() });
-          }}
-        />
-
-        <div className="grid grid-cols-2 gap-3">
-          <div>
-            <label className={label}>Tipo</label>
-            <select
-              className={inputCls}
-              value={type}
-              onChange={(e) => {
-                setType(e.target.value as CardType);
-                queue({ type: e.target.value as CardType }, 0);
-              }}
-            >
-              {TYPES.map((t) => (
-                <option key={t}>{t}</option>
-              ))}
-            </select>
-          </div>
-          <div>
-            <label className={label}>Prioridade</label>
-            <select
-              className={inputCls}
-              value={priority}
-              onChange={(e) => {
-                setPriority(e.target.value as Priority);
-                queue({ priority: e.target.value as Priority }, 0);
-              }}
-            >
-              {PRIORITIES.map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <label className={label}>Branch</label>
-          <div className="flex gap-2">
-            <input
-              className={cn(inputCls, "font-mono", branchInvalid && "border-danger/60")}
-              placeholder="feat/gtfs-parser"
-              value={branch}
-              onChange={(e) => {
-                setBranch(e.target.value);
-                const v = e.target.value.trim();
-                if (v === "") queue({ branchName: null });
-                else if (isSafeBranchName(v)) queue({ branchName: v });
-              }}
-            />
-            <Button
-              disabled={!branch.trim() || branchInvalid}
-              onClick={async () =>
-                (await copyText(checkoutCommand(branch.trim())))
-                  ? showToast(`Copiado: ${checkoutCommand(branch.trim())}`, "info")
-                  : showToast("Falha ao copiar")
-              }
-            >
-              Copiar
+            <Kbd>Esc</Kbd>
+            <Button variant="ghost" size="icon-sm" onClick={close} aria-label="Fechar">
+              <X size={16} />
             </Button>
           </div>
-          {branchInvalid && <p className="mt-1 text-[11px] text-danger">Nome de branch inválido.</p>}
         </div>
 
-        <div>
-          <label className={label}>
-            Checklist {checklist.length > 0 && <span className="font-mono">({done}/{checklist.length})</span>}
-          </label>
-          <ul className="space-y-1">
-            {checklist.map((it) => (
-              <li key={it.id} className="group flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={it.done}
-                  onChange={() => setList(checklist.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))}
-                  className="accent-[var(--primary)]"
-                />
-                <span className={cn("flex-1 text-[13px]", it.done && "text-muted line-through")}>{it.text}</span>
-                <button
-                  className="text-muted opacity-0 hover:text-danger group-hover:opacity-100"
-                  onClick={() => setList(checklist.filter((x) => x.id !== it.id))}
-                  aria-label="Remover item"
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-          <input
-            className={cn(inputCls, "mt-2")}
-            placeholder="Adicionar sub-task e Enter…"
-            value={newItem}
-            onChange={(e) => setNewItem(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && (e.preventDefault(), addItem())}
-          />
-        </div>
-
-        <div>
-          <div className="mb-1 flex items-center justify-between">
-            <label className="text-[11px] text-muted">Notas (Markdown)</label>
-            <button className="text-[11px] text-muted hover:text-foreground" onClick={() => setPreview((p) => !p)}>
-              {preview ? "Editar" : "Preview"}
-            </button>
-          </div>
-          {preview && notes.trim() ? (
-            <div className="md min-h-20 rounded-md border border-border bg-subtle p-3 text-[13px]" onDoubleClick={() => setPreview(false)}>
-              <Markdown>{notes}</Markdown>
-            </div>
-          ) : (
-            <textarea
-              className={cn(inputCls, "min-h-32 font-mono text-[12px]")}
-              placeholder="Contrato de API, regra de borda, snippet…"
-              value={notes}
-              onChange={(e) => {
-                setNotes(e.target.value);
-                queue({ notes: e.target.value.trim() ? e.target.value : null });
-              }}
-            />
-          )}
-        </div>
-
-        <div className="flex items-center justify-between border-t border-border pt-3 text-[11px] text-muted">
-          <span>
-            Criado em {new Date(card.createdAt).toLocaleDateString()}
-            {card.completedAt ? ` · Concluído em ${new Date(card.completedAt).toLocaleDateString()}` : " · Em aberto"}
-          </span>
-          <Button
-            variant="danger"
-            onClick={() => {
-              if (!confirmDel) return setConfirmDel(true);
-              pending.current = {};
-              onDelete();
+        <div className="space-y-6 p-6">
+          <Input
+            aria-label="Título"
+            className="h-auto border-transparent bg-transparent px-0 py-1 text-xl font-semibold tracking-tight shadow-none focus-visible:border-transparent focus-visible:ring-0 md:text-xl dark:bg-transparent"
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (e.target.value.trim()) queue({ title: e.target.value.trim() });
             }}
-          >
-            {confirmDel ? "Confirmar exclusão" : "Excluir card"}
-          </Button>
+          />
+
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Tipo</Label>
+              <Select
+                value={type}
+                onValueChange={(v) => {
+                  setType(v as CardType);
+                  queue({ type: v as CardType }, 0);
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TYPES.map((t) => (
+                    <SelectItem key={t} value={t}>
+                      {t}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>Prioridade</Label>
+              <Select
+                value={priority}
+                onValueChange={(v) => {
+                  setPriority(v as Priority);
+                  queue({ priority: v as Priority }, 0);
+                }}
+              >
+                <SelectTrigger className="w-full">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {PRIORITIES.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {p}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="d-branch">Branch</Label>
+            <div className="flex gap-2">
+              <Input
+                id="d-branch"
+                className={cn("font-mono", branchInvalid && "border-destructive")}
+                placeholder="feat/gtfs-parser"
+                value={branch}
+                onChange={(e) => {
+                  setBranch(e.target.value);
+                  const v = e.target.value.trim();
+                  if (v === "") queue({ branchName: null });
+                  else if (isSafeBranchName(v)) queue({ branchName: v });
+                }}
+              />
+              <Button
+                variant="outline"
+                disabled={!branch.trim() || branchInvalid}
+                onClick={async () => {
+                  const cmd = checkoutCommand(branch.trim());
+                  if (await copyText(cmd)) showToast(`Copiado: ${cmd}`, "info");
+                  else showToast("Falha ao copiar");
+                }}
+              >
+                <Copy size={16} /> Copiar
+              </Button>
+            </div>
+            {branchInvalid && <p className="text-sm text-destructive">Nome de branch inválido.</p>}
+          </div>
+
+          <div className="space-y-3">
+            <Label>
+              Checklist{" "}
+              {checklist.length > 0 && (
+                <span className="font-mono text-xs text-muted-foreground">
+                  {done}/{checklist.length}
+                </span>
+              )}
+            </Label>
+            <ul className="space-y-1.5">
+              {checklist.map((it) => (
+                <li key={it.id} className="group flex items-center gap-3 rounded-md px-1 py-1 hover:bg-accent/40">
+                  <Checkbox
+                    checked={it.done}
+                    onCheckedChange={() => setList(checklist.map((x) => (x.id === it.id ? { ...x, done: !x.done } : x)))}
+                    aria-label={it.text}
+                  />
+                  <span className={cn("flex-1 text-sm", it.done && "text-muted-foreground line-through")}>{it.text}</span>
+                  <Button
+                    variant="ghost"
+                    size="icon-xs"
+                    className="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+                    onClick={() => setList(checklist.filter((x) => x.id !== it.id))}
+                    aria-label="Remover item"
+                  >
+                    <X size={16} />
+                  </Button>
+                </li>
+              ))}
+            </ul>
+            <Input
+              placeholder="Adicionar sub-task e Enter…"
+              value={newItem}
+              onChange={(e) => setNewItem(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && (e.preventDefault(), addItem())}
+            />
+          </div>
+
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <Label htmlFor="d-notes">Notas (Markdown)</Label>
+              <Button variant="ghost" size="xs" onClick={() => setPreview((p) => !p)}>
+                {preview ? "Editar" : "Preview"}
+              </Button>
+            </div>
+            {preview && notes.trim() ? (
+              <div className="md min-h-24 rounded-md border border-border bg-column p-4 text-sm" onDoubleClick={() => setPreview(false)}>
+                <Markdown>{notes}</Markdown>
+              </div>
+            ) : (
+              <Textarea
+                id="d-notes"
+                className="min-h-40 font-mono text-sm"
+                placeholder="Contrato de API, regra de borda, snippet…"
+                value={notes}
+                onChange={(e) => {
+                  setNotes(e.target.value);
+                  queue({ notes: e.target.value.trim() ? e.target.value : null });
+                }}
+              />
+            )}
+          </div>
+
+          <Separator />
+          <div className="flex items-center justify-between gap-4 text-sm text-muted-foreground">
+            <span className="font-mono text-xs">
+              Criado em {new Date(card.createdAt).toLocaleDateString()}
+              {card.completedAt ? ` · Concluído em ${new Date(card.completedAt).toLocaleDateString()}` : " · Em aberto"}
+            </span>
+            <Button
+              variant="ghost"
+              className="text-destructive hover:text-destructive"
+              onClick={() => {
+                if (!confirmDel) return setConfirmDel(true);
+                pending.current = {};
+                onDelete();
+              }}
+            >
+              <Trash2 size={16} /> {confirmDel ? "Confirmar exclusão" : "Excluir"}
+            </Button>
+          </div>
         </div>
-      </div>
-    </Modal>
+      </SheetContent>
+    </Sheet>
   );
 }

@@ -1,9 +1,16 @@
+import { CircleHelp, Pencil, Plus, Search } from "lucide-react";
 import type { RefObject } from "react";
 import { TYPES, type CardType } from "@shared/constants";
 import { progressPercent } from "@shared/rules";
 import type { ProjectDTO, StatusCounts } from "@shared/schemas";
-import { cn } from "../lib/cn";
-import { Button, Kbd, ProgressBar } from "./ui";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Kbd } from "@/components/ui/kbd";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 
 export function BoardHeader({
   project,
@@ -35,45 +42,58 @@ export function BoardHeader({
   const pct = progressPercent(counts);
   const pill = (active: boolean) =>
     cn(
-      "rounded-full px-2.5 py-0.5 text-[11px] capitalize transition-colors",
-      active ? "bg-foreground text-background" : "text-muted hover:bg-accent hover:text-foreground",
+      "rounded-full px-3 py-1 text-sm capitalize transition-colors focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none",
+      active ? "bg-foreground font-medium text-background" : "text-muted-foreground hover:bg-accent hover:text-foreground",
     );
+
   return (
-    <header className="space-y-3 px-5 pb-3 pt-4">
-      <div className="flex items-center justify-between gap-4">
+    <header className="space-y-5 px-6 pb-4 pt-6">
+      <div className="flex items-start justify-between gap-6">
         <div className="min-w-0">
-          <div className="flex items-baseline gap-3">
-            <h1 className="truncate text-[17px] font-semibold tracking-tight">{project.name}</h1>
+          <h1 className="truncate text-2xl font-semibold tracking-tight">{project.name}</h1>
+          <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
             {project.repoUrl && (
-              <a href={project.repoUrl} target="_blank" rel="noreferrer noopener" className="truncate text-[11px] text-muted hover:text-primary">
-                {project.repoUrl.replace(/^https?:\/\//, "")} · <span className="font-mono">{project.defaultBranch}</span>
+              <a
+                href={project.repoUrl}
+                target="_blank"
+                rel="noreferrer noopener"
+                className="font-mono text-xs hover:text-primary"
+              >
+                {project.repoUrl.replace(/^https?:\/\//, "")} · {project.defaultBranch}
               </a>
             )}
+            <span className="font-mono text-xs">
+              backlog {counts.backlog} · to do {counts.todo} · doing {counts.doing} · done {counts.done}
+            </span>
           </div>
-          <p className="mt-0.5 font-mono text-[11px] text-muted">
-            backlog {counts.backlog} · to do {counts.todo} · doing {counts.doing} · done {counts.done}
-          </p>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
-          <Button onClick={onHelp} title="Atalhos (?)" aria-label="Atalhos de teclado">
-            ?
+        <div className="flex shrink-0 items-center gap-2">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button variant="ghost" size="icon" onClick={onHelp} aria-label="Atalhos de teclado">
+                <CircleHelp size={16} />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Atalhos (?)</TooltipContent>
+          </Tooltip>
+          <Button variant="outline" onClick={onEdit}>
+            <Pencil size={16} /> Editar
           </Button>
-          <Button onClick={onEdit}>Editar</Button>
-          <Button variant="primary" onClick={onNew}>
-            Novo card <Kbd>C</Kbd>
+          <Button onClick={onNew}>
+            <Plus size={16} /> Novo card <Kbd className="bg-primary-foreground/20 text-primary-foreground">C</Kbd>
           </Button>
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
-        <span className="font-mono text-[12px]">
-          {counts.done} / {counts.total} tasks ({pct}%)
+      <div className="flex items-center gap-4">
+        <span className="font-mono text-sm">
+          {counts.done} / {counts.total} tasks <span className="text-muted-foreground">({pct}%)</span>
         </span>
-        <ProgressBar value={pct} className="max-w-xs" />
+        <Progress value={pct} className="h-1.5 max-w-sm" />
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
-        <div className="flex items-center gap-0.5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="flex flex-wrap items-center gap-1">
           <button className={pill(typeFilter === null)} onClick={() => onType(null)}>
             All
           </button>
@@ -83,12 +103,15 @@ export function BoardHeader({
             </button>
           ))}
         </div>
-        <label className="flex cursor-pointer items-center gap-1.5 text-[11px] text-muted">
-          <input type="checkbox" checked={hideOld} onChange={(e) => onHideOld(e.target.checked)} className="accent-[var(--primary)]" />
-          Hide old done (&gt; 7d)
-        </label>
-        <div className="relative ml-auto w-56">
-          <input
+        <div className="flex items-center gap-2">
+          <Checkbox id="hide-old" checked={hideOld} onCheckedChange={(v) => onHideOld(v === true)} />
+          <Label htmlFor="hide-old" className="text-sm font-normal text-muted-foreground">
+            Hide old done (&gt; 7d)
+          </Label>
+        </div>
+        <div className="relative ml-auto w-64">
+          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+          <Input
             ref={searchRef}
             value={query}
             onChange={(e) => onQuery(e.target.value)}
@@ -99,11 +122,9 @@ export function BoardHeader({
               }
             }}
             placeholder="Filtrar…"
-            className="w-full rounded-md border border-border bg-subtle py-1 pl-2.5 pr-8 text-[12px] placeholder:text-muted/60 focus:border-primary/60 focus:outline-none"
+            className="pl-9 pr-10"
           />
-          <span className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2">
-            <Kbd>/</Kbd>
-          </span>
+          <Kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">/</Kbd>
         </div>
       </div>
     </header>

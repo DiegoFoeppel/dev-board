@@ -17,9 +17,12 @@ import { memo, useMemo, useState } from "react";
 import { STATUSES, STATUS_LABELS, type Status } from "@shared/constants";
 import { checkoutCommand, checklistProgress, groupByStatus, isWipExceeded, visibleToFullIndex } from "@shared/rules";
 import type { CardDTO } from "@shared/schemas";
-import { cn } from "../lib/cn";
-import { showToast } from "../lib/toast";
-import { copyText, PRIORITY_STYLES, TypeTag } from "./ui";
+import { Check, Copy, GitBranch, ListChecks, Plus } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { copyText } from "@/lib/clipboard";
+import { showToast } from "@/lib/toast";
+import { cn } from "@/lib/utils";
+import { PRIORITY_STYLES, TypeBadge } from "./TypeBadge";
 
 type Items = Record<Status, number[]>;
 const toItems = (cards: CardDTO[]): Items => {
@@ -124,7 +127,7 @@ export function Board({
       onDragEnd={onDragEnd}
       onDragCancel={() => (setDrag(null), setActiveId(null))}
     >
-      <div className="grid min-h-0 flex-1 grid-cols-[repeat(4,minmax(15rem,1fr))] gap-3 overflow-x-auto px-5 pb-4">
+      <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto px-6 pb-6">
         {STATUSES.map((s) => (
           <Column
             key={s}
@@ -166,20 +169,27 @@ function Column({
   const { setNodeRef, isOver } = useDroppable({ id: colId(status) });
   const exceeded = wip ? isWipExceeded(wip.count, wip.limit) : false;
   return (
-    <section className={cn("flex min-h-0 min-w-0 flex-col rounded-lg border border-border bg-card/40", exceeded && "border-warn/50")}>
-      <header className="flex items-center justify-between px-3 py-2.5">
-        <div className="flex items-center gap-2">
-          <h3 className="text-[12px] font-medium uppercase tracking-wide text-muted">{STATUS_LABELS[status]}</h3>
-          <span className={cn("font-mono text-[11px]", exceeded ? "font-semibold text-warn" : "text-muted/70")}>
+    <section
+      className={cn(
+        "flex min-h-0 w-80 shrink-0 flex-col rounded-xl border border-border/80 bg-column transition-colors duration-150",
+        exceeded && "border-warning/50",
+        isOver && "border-zinc-700",
+      )}
+    >
+      <header className="flex items-center justify-between px-4 pb-3 pt-4">
+        <div className="flex items-center gap-2.5">
+          {status === "done" && <Check size={16} className="text-success" />}
+          <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{STATUS_LABELS[status]}</h2>
+          <span className={cn("font-mono text-xs", exceeded ? "font-semibold text-warning" : "text-muted-foreground/70")}>
             {wip ? `${wip.count}/${wip.limit}` : ids.length}
           </span>
-          {exceeded && <span className="text-[10px] text-warn">WIP excedido</span>}
+          {exceeded && <span className="text-xs text-warning">WIP excedido</span>}
         </div>
-        <button className="rounded px-1.5 text-[15px] leading-none text-muted hover:bg-accent hover:text-foreground" onClick={() => onAdd(status)} aria-label={`Novo card em ${STATUS_LABELS[status]}`}>
-          +
-        </button>
+        <Button variant="ghost" size="icon-sm" onClick={() => onAdd(status)} aria-label={`Novo card em ${STATUS_LABELS[status]}`}>
+          <Plus size={16} />
+        </Button>
       </header>
-      <div ref={setNodeRef} className={cn("flex-1 space-y-2 overflow-y-auto px-2 pb-2", isOver && "bg-accent/30")}>
+      <div ref={setNodeRef} className="flex-1 space-y-3 overflow-y-auto px-3 pb-3">
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           {ids.map((id) => {
             const card = cardMap.get(id);
@@ -188,7 +198,7 @@ function Column({
             ) : null;
           })}
         </SortableContext>
-        {ids.length === 0 && <div className="py-6 text-center text-[11px] text-muted/50">vazio</div>}
+        {ids.length === 0 && <div className="py-10 text-center text-sm text-muted-foreground/60">Vazio</div>}
       </div>
     </section>
   );
@@ -227,38 +237,40 @@ function CardView({ card, selected, overlay, onOpen }: { card: CardDTO; selected
     <div
       onClick={onOpen}
       className={cn(
-        "relative cursor-grab overflow-hidden rounded-md border bg-card py-2 pl-3.5 pr-2.5 transition-colors hover:border-muted/40",
-        selected ? "border-primary/70" : "border-border",
-        overlay && "rotate-1 border-primary shadow-xl",
+        "relative cursor-grab overflow-hidden rounded-lg border bg-card p-4 pl-5 transition-all duration-150 hover:border-zinc-700 hover:bg-zinc-900/90",
+        selected ? "border-primary/70 ring-1 ring-primary/40" : "border-zinc-800",
+        overlay && "rotate-1 border-primary shadow-2xl",
       )}
     >
-      <span className={cn("absolute inset-y-0 left-0 w-[3px]", PRIORITY_STYLES[card.priority])} title={`prioridade ${card.priority}`} />
-      <p className="text-[13px] leading-snug">{card.title}</p>
-      <div className="mt-1.5 flex flex-wrap items-center gap-2 text-[10px] text-muted">
-        <TypeTag type={card.type} />
+      <span className={cn("absolute inset-y-0 left-0 w-1", PRIORITY_STYLES[card.priority])} title={`prioridade ${card.priority}`} />
+      <h3 className="text-[15px] font-medium leading-snug text-foreground">{card.title}</h3>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <TypeBadge type={card.type} />
         {cl.total > 0 && (
-          <span className={cn("font-mono", cl.done === cl.total && "text-emerald-400")}>
-            ☑ {cl.done}/{cl.total}
+          <span className={cn("flex items-center gap-1 font-mono text-xs", cl.done === cl.total ? "text-success" : "text-muted-foreground")}>
+            <ListChecks size={16} />
+            {cl.done}/{cl.total}
           </span>
         )}
-        {card.branchName && (
-          <button
-            type="button"
-            title={`Copiar: ${checkoutCommand(card.branchName)}`}
-            onPointerDown={(e) => e.stopPropagation()}
-            onClick={async (e) => {
-              e.stopPropagation();
-              const cmd = checkoutCommand(card.branchName!);
-              const ok = await copyText(cmd);
-              showToast(ok ? `Copiado: ${cmd}` : "Falha ao copiar", ok ? "info" : "error");
-            }}
-            className="flex max-w-full items-center gap-1 rounded px-1 font-mono hover:bg-accent hover:text-foreground"
-          >
-            <span className="truncate">⎇ {card.branchName}</span>
-            <span aria-hidden>⧉</span>
-          </button>
-        )}
       </div>
+      {card.branchName && (
+        <button
+          type="button"
+          title={`Copiar: ${checkoutCommand(card.branchName)}`}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={async (e) => {
+            e.stopPropagation();
+            const cmd = checkoutCommand(card.branchName!);
+            const ok = await copyText(cmd);
+            showToast(ok ? `Copiado: ${cmd}` : "Falha ao copiar", ok ? "info" : "error");
+          }}
+          className="mt-3 flex max-w-full items-center gap-1.5 rounded-md px-1.5 py-1 -ml-1.5 font-mono text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:outline-none"
+        >
+          <GitBranch size={16} className="shrink-0" />
+          <span className="truncate">{card.branchName}</span>
+          <Copy size={16} className="shrink-0" />
+        </button>
+      )}
     </div>
   );
 }

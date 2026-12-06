@@ -8,7 +8,10 @@ import { CardDrawer } from "./components/CardDrawer";
 import { NewCardModal } from "./components/NewCardModal";
 import { ProjectDialog } from "./components/ProjectDialog";
 import { Sidebar } from "./components/Sidebar";
-import { Button, Kbd, Toaster } from "./components/ui";
+import { Button } from "@/components/ui/button";
+import { Kbd } from "@/components/ui/kbd";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { useBoard, useBoardActions, useHashSlug, useProjects, useStoredState } from "./lib/hooks";
 
 export function App() {
@@ -38,6 +41,7 @@ export function App() {
   }, [setCollapsed]);
 
   return (
+    <TooltipProvider delayDuration={200}>
     <div className="flex h-full">
       {!collapsed && (
         <Sidebar projects={list} activeSlug={slug} onSelect={navigate} onNew={() => setDialog("new")} />
@@ -46,15 +50,15 @@ export function App() {
         {slug ? (
           <BoardPage key={slug} slug={slug} onEditProject={() => setDialog("edit")} />
         ) : (
-          <div className="flex flex-1 flex-col items-center justify-center gap-3 text-muted">
+          <div className="flex flex-1 flex-col items-center justify-center gap-4 text-muted-foreground">
             {projects.isLoading ? (
               "Carregando…"
             ) : projects.isError ? (
-              <p className="text-danger">Não foi possível falar com a API. O servidor está rodando e o DATABASE_URL está correto?</p>
+              <p className="text-destructive">Não foi possível falar com a API. O servidor está rodando e o DATABASE_URL está correto?</p>
             ) : (
               <>
                 <p>Nenhum projeto ainda.</p>
-                <Button variant="primary" onClick={() => setDialog("new")}>
+                <Button onClick={() => setDialog("new")}>
                   Criar primeiro projeto
                 </Button>
               </>
@@ -64,8 +68,9 @@ export function App() {
       </main>
       {dialog === "new" && <ProjectDialog onClose={() => setDialog(null)} onCreated={navigate} />}
       {dialog === "edit" && slug && <EditProject slug={slug} onClose={() => setDialog(null)} onDeleted={() => navigate(null)} />}
-      <Toaster />
+      <Toaster position="bottom-right" />
     </div>
+    </TooltipProvider>
   );
 }
 
@@ -154,7 +159,7 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
     return () => window.removeEventListener("keydown", onKey);
   }, [actions.move]);
 
-  if (!data) return <div className="p-6 text-muted">Carregando…</div>;
+  if (!data) return <div className="p-6 text-muted-foreground">Carregando…</div>;
   const openCard = openId != null ? data.cards.find((c) => c.id === openId) : undefined;
 
   return (
@@ -174,7 +179,7 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
         onHelp={() => setHelp(true)}
       />
       {data.cards.length === 0 && (
-        <p className="px-5 pb-3 text-[12px] text-muted">
+        <p className="px-6 pb-4 text-sm text-muted-foreground">
           Board vazio. Pressione <Kbd>C</Kbd> para criar o primeiro card ou <Kbd>?</Kbd> para ver os atalhos.
         </p>
       )}
