@@ -90,6 +90,7 @@ Uso: **single-user, local** (sem autenticação). Roda em `localhost` contra um 
 ## 6. API (Express + Zod)
 Toda entrada validada com Zod; schemas compartilhados entre client e server (`shared/`). Erros: `{ error: { code, message } }` com status HTTP adequado (400 validação, 404 não encontrado).
 
+- `GET /api/health` — healthcheck (`{ ok, db }`; 503 se o banco não responde).
 - `GET /api/projects` — lista projetos com contadores (`total`, `backlog`, `todo`, `doing`, `done`).
 - `POST /api/projects` — cria projeto (gera `slug`).
 - `PATCH /api/projects/:id` — `name`, `repoUrl`, `defaultBranch`, `wipLimit`.

@@ -67,6 +67,7 @@ Erros: `{ "error": { "code", "message" } }`.
 
 | Método | Rota | Descrição |
 |---|---|---|
+| GET | `/api/health` | Healthcheck (API + banco); 503 se o banco cair |
 | GET | `/api/projects` | Lista projetos com contadores por status |
 | POST | `/api/projects` | Cria projeto (slug único automático) |
 | PATCH | `/api/projects/:id` | Edita `name`, `repoUrl`, `defaultBranch`, `wipLimit` |

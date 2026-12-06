@@ -20,10 +20,10 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 
 ### Docs / infra
 - [x] **T1** README alinhado com spec/CLAUDE
-- [ ] **T2** `.gitattributes` para normalizar EOL (avisos de CRLF no commit)
+- [x] **T2** `.gitattributes` para normalizar EOL (avisos de CRLF no commit)
 
 ### API (verificar / corrigir)
-- [ ] **T3** `GET /api/health` (útil para checar API + banco)
+- [x] **T3** `GET /api/health` (útil para checar API + banco)
 - [ ] **T4a** Testes faltantes: `hideOldDone` com card antigo de verdade, POST card em slug inexistente (404), JSON inválido (400), reorder com card de outro projeto (409)
 - [ ] **T5** `PATCH /api/projects/:id` com `defaultBranch`/`wipLimit` inválidos e id inexistente: cobrir em teste
 - [ ] **T6** Reorder: rejeitar payload vazio de forma consistente (`columns` só com listas vazias) — hoje retorna 400, cobrir em teste
@@ -42,3 +42,5 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 | Data | Task | Commit |
 |---|---|---|
 | 2026-12-06 | Implementação inicial (shared, server, client) | `e9d1416` e anteriores |
+| 2026-12-06 | T2 .gitattributes | `4462608` |
+| 2026-12-06 | T3 GET /api/health | `3570c09` |
