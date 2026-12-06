@@ -208,3 +208,23 @@ describe("erros", () => {
     expect((await board(b.slug)).cards[0]).toMatchObject({ status: "todo" });
   });
 });
+
+describe("validação de PATCH de projeto e reorder vazio", () => {
+  it("rejeita wipLimit/defaultBranch inválidos, patch vazio e id inexistente", async () => {
+    const p = await mkProject();
+    const patch = (body: object) => request(app).patch(`/api/projects/${p.id}`).send(body);
+    expect((await patch({ wipLimit: 0 })).status).toBe(400);
+    expect((await patch({ wipLimit: 2.5 })).status).toBe(400);
+    expect((await patch({ defaultBranch: "main; rm -rf /" })).status).toBe(400);
+    expect((await patch({})).status).toBe(400);
+    expect((await patch({ name: "  " })).status).toBe(400);
+    expect((await request(app).patch("/api/projects/9999").send({ name: "x" })).status).toBe(404);
+    expect((await patch({ repoUrl: null })).status).toBe(200);
+  });
+  it("reorder com colunas só de listas vazias → 400", async () => {
+    await mkProject();
+    const res = await request(app).patch("/api/cards/reorder").send({ columns: [{ status: "todo", cardIds: [] }] });
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe("empty_reorder");
+  });
+});
