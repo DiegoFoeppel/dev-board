@@ -29,6 +29,7 @@ export function CardDrawer({
   const [preview, setPreview] = useState(!!card.notes);
   const [newItem, setNewItem] = useState("");
   const [confirmDel, setConfirmDel] = useState(false);
+  const [saveState, setSaveState] = useState<"idle" | "dirty" | "saved">("idle");
 
   const pending = useRef<Patch>({});
   const timer = useRef<number>(undefined);
@@ -39,10 +40,14 @@ export function CardDrawer({
     window.clearTimeout(timer.current);
     const p = pending.current;
     pending.current = {};
-    if (Object.keys(p).length) onPatchRef.current(p);
+    if (Object.keys(p).length) {
+      onPatchRef.current(p);
+      setSaveState("saved");
+    }
   };
   const queue = (p: Patch, delay = 500) => {
     pending.current = { ...pending.current, ...p };
+    setSaveState("dirty");
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(flush, delay);
   };
@@ -70,8 +75,15 @@ export function CardDrawer({
           <span>
             #{card.id} · {STATUS_LABELS[card.status]}
           </span>
-          <span className="flex items-center gap-1">
-            <Kbd>Esc</Kbd> fechar
+          <span className="flex items-center gap-3">
+            {saveState !== "idle" && (
+              <span className={saveState === "saved" ? "text-emerald-400" : "text-warn"}>
+                {saveState === "saved" ? "Salvo" : "Salvando…"}
+              </span>
+            )}
+            <span className="flex items-center gap-1">
+              <Kbd>Esc</Kbd> fechar
+            </span>
           </span>
         </div>
 
@@ -204,7 +216,8 @@ export function CardDrawer({
 
         <div className="flex items-center justify-between border-t border-border pt-3 text-[11px] text-muted">
           <span>
-            {card.completedAt ? `Concluído em ${new Date(card.completedAt).toLocaleDateString()}` : "Em aberto"}
+            Criado em {new Date(card.createdAt).toLocaleDateString()}
+            {card.completedAt ? ` · Concluído em ${new Date(card.completedAt).toLocaleDateString()}` : " · Em aberto"}
           </span>
           <Button
             variant="danger"
