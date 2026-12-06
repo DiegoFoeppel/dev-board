@@ -24,9 +24,9 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 
 ### API (verificar / corrigir)
 - [x] **T3** `GET /api/health` (útil para checar API + banco)
-- [ ] **T4a** Testes faltantes: `hideOldDone` com card antigo de verdade, POST card em slug inexistente (404), JSON inválido (400), reorder com card de outro projeto (409)
-- [ ] **T5** `PATCH /api/projects/:id` com `defaultBranch`/`wipLimit` inválidos e id inexistente: cobrir em teste
-- [ ] **T6** Reorder: rejeitar payload vazio de forma consistente (`columns` só com listas vazias) — hoje retorna 400, cobrir em teste
+- [x] **T4a** Testes faltantes: `hideOldDone` com card antigo de verdade, POST card em slug inexistente (404), JSON inválido (400), reorder com card de outro projeto (409)
+- [x] **T5** `PATCH /api/projects/:id` com `defaultBranch`/`wipLimit` inválidos e id inexistente: cobrir em teste
+- [x] **T6** Reorder: rejeitar payload vazio de forma consistente (`columns` só com listas vazias) — hoje retorna 400, cobrir em teste
 
 ### UI / UX
 - [ ] **T4** Botão de copiar `git checkout -b <branch>` direto na face do card (1 clique)
@@ -44,3 +44,5 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 | 2026-12-06 | Implementação inicial (shared, server, client) | `e9d1416` e anteriores |
 | 2026-12-06 | T2 .gitattributes | `4462608` |
 | 2026-12-06 | T3 GET /api/health | `3570c09` |
+| 2026-12-06 | T4a testes: hideOldDone antigo, 404, JSON inválido, reorder cross-project | `` |
+| 2026-12-06 | T5/T6 testes: PATCH projeto inválido, reorder vazio | `c187fcd` |
