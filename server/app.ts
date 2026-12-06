@@ -1,6 +1,7 @@
 import express from "express";
 import fs from "node:fs";
 import path from "node:path";
+import { sql } from "drizzle-orm";
 import type { Db } from "./db";
 import { errorHandler, HttpError } from "./errors";
 import { cardsRouter } from "./routes/cards";
@@ -10,6 +11,14 @@ export function createApp(db: Db) {
   const app = express();
   app.use(express.json({ limit: "1mb" }));
 
+  app.get("/api/health", async (_req, res) => {
+    try {
+      await db.execute(sql`select 1`);
+      res.json({ ok: true, db: true });
+    } catch {
+      res.status(503).json({ ok: false, db: false });
+    }
+  });
   app.use("/api/projects", projectsRouter(db));
   app.use("/api/cards", cardsRouter(db));
   app.use("/api", (_req, _res, next) => next(new HttpError(404, "not_found", "route not found")));

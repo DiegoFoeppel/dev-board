@@ -33,6 +33,14 @@ const board = async (slug: string, qs = "") =>
     counts: Record<string, number>;
   };
 
+describe("health", () => {
+  it("responde ok com o banco acessível", async () => {
+    const res = await request(app).get("/api/health");
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true, db: true });
+  });
+});
+
 describe("projects", () => {
   it("gera slug único, lista contadores e valida", async () => {
     const a = await mkProject("Study Hub");
