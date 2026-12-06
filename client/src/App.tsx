@@ -175,7 +175,7 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
         <NewCardModal
           status={newIn}
           onClose={() => setNewIn(null)}
-          onCreate={(c) => actions.create.mutate(c)}
+          onCreate={(c) => actions.create.mutate(c, { onSuccess: (card) => setSelectedId(card.id) })}
         />
       )}
       {openCard && (
