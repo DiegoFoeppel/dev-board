@@ -43,14 +43,15 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 ## Histórico
 | Data | Task | Commit |
 |---|---|---|
-| 2026-12-06 | Implementação inicial (shared, server, client) | `e9d1416` e anteriores |
+| 2026-12-06 | Implementação inicial (shared, server, client) | `e9d1416 e anteriores` |
+| 2026-12-06 | T1 README alinhado | `86f23e7` |
 | 2026-12-06 | T2 .gitattributes | `4462608` |
 | 2026-12-06 | T3 GET /api/health | `3570c09` |
-| 2026-12-06 | T4a testes: hideOldDone antigo, 404, JSON inválido, reorder cross-project | `` |
+| 2026-12-06 | T4a testes: hideOldDone antigo, 404, JSON inválido, reorder cross-project | `5fb7f64` |
 | 2026-12-06 | T5/T6 testes: PATCH projeto inválido, reorder vazio | `c187fcd` |
-| 2026-12-06 | T4 botão copiar checkout na face do card |  |
-| 2026-12-06 | T8 card criado fica selecionado |  |
-| 2026-12-06 | T7 overlay de ajuda () |  |
-| 2026-12-06 | T10 drawer: datas e status de salvamento |  |
-| 2026-12-06 | T9 dica de board vazio |  |
-| 2026-12-06 | T11 refetch de projetos com slug desconhecido |  |
+| 2026-12-06 | T4 botão copiar checkout na face do card | `8defcbd` |
+| 2026-12-06 | T8 card criado fica selecionado | `117c953` |
+| 2026-12-06 | T7 overlay de ajuda (tecla ?) | `590a02b` |
+| 2026-12-06 | T10 drawer: datas e status de salvamento | `909bfa8` |
+| 2026-12-06 | T9 dica de board vazio | `f27b637` |
+| 2026-12-06 | T11 refetch de projetos com slug desconhecido | `d37fd1e` |
