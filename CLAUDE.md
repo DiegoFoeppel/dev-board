@@ -47,6 +47,10 @@ Scripts:
 - Integração (`server/api.test.ts`, PGlite em memória com as migrations reais): atomicidade do `reorder`, cascade ao deletar projeto.
 - Corrigir bug = escrever o teste que reproduz primeiro.
 
+## Fluxo de trabalho em loop
+Ciclo por task (uma por vez): 1) ler [spec.md](spec.md) e [REVIEW.md](REVIEW.md); 2) escolher a próxima task pendente; 3) implementar ou corrigir (endpoints e UI/UX); 4) `npm run typecheck && npm test`, e conferir UI no navegador quando mexer no client; 5) marcar a task em REVIEW.md (status, data, commit) e ajustar spec.md se algo mudou; 6) commit e push; 7) repetir até o backlog acabar. Nunca repetir task já marcada `[x]`; tarefas novas descobertas entram no REVIEW.md.
+Autorização: o usuário pediu commit + push a cada task concluída neste fluxo (branch `main`, remote `origin`).
+
 ## Git workflow
 
 - Write commit messages in English, following Conventional Commits (`feat:`, `fix:`, `test:`, `docs:`, `refactor:`, `chore:`), with an optional scope such as `fix(lpc): ...`.
