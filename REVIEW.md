@@ -14,7 +14,7 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 | Atalhos: `C/N`, `1-4`, `/`, `Esc`, `[`, `J/K/H/L`, `Enter` | feito |
 | Header: progresso, pills de tipo, Hide Old Done, filtro de texto | feito |
 | Drawer: tipo, prioridade, branch, checklist, notes (Markdown) | feito |
-| Botão de copiar `git checkout -b` **na face do card** | pendente (T4) |
+| Botão de copiar `git checkout -b` **na face do card** | feito |
 
 ## Backlog (uma task por ciclo)
 
@@ -29,11 +29,13 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 - [x] **T6** Reorder: rejeitar payload vazio de forma consistente (`columns` só com listas vazias) — hoje retorna 400, cobrir em teste
 
 ### UI / UX
-- [ ] **T4** Botão de copiar `git checkout -b <branch>` direto na face do card (1 clique)
-- [ ] **T7** Overlay de ajuda de atalhos (`?`)
-- [ ] **T8** Card recém-criado fica selecionado (feedback imediato + `1–4` funciona logo em seguida)
-- [ ] **T9** Estado vazio do board com dica de atalhos; seleção visível por teclado (foco)
-- [ ] **T10** Drawer: mostrar data de criação/conclusão e indicador "salvo"
+- [x] **T4** Botão de copiar `git checkout -b <branch>` direto na face do card (1 clique)
+- [x] **T7** Overlay de ajuda de atalhos (`?`)
+- [x] **T8** Card recém-criado fica selecionado (feedback imediato + `1–4` funciona logo em seguida)
+- [x] **T9** Estado vazio do board com dica de atalhos; seleção visível por teclado (foco)
+- [x] **T10** Drawer: mostrar data de criação/conclusão e indicador "salvo"
+
+- [x] **T11** (descoberta no loop) Refetch de projetos quando o slug da URL não está na lista
 
 ## Descartado / fora de escopo
 - [-] Tratar corrida de slug (violação de unique) — app single-user, sem concorrência real.
@@ -46,3 +48,9 @@ Legenda: `[x]` feito · `[ ]` pendente · `[~]` em andamento · `[-]` descartado
 | 2026-12-06 | T3 GET /api/health | `3570c09` |
 | 2026-12-06 | T4a testes: hideOldDone antigo, 404, JSON inválido, reorder cross-project | `` |
 | 2026-12-06 | T5/T6 testes: PATCH projeto inválido, reorder vazio | `c187fcd` |
+| 2026-12-06 | T4 botão copiar checkout na face do card |  |
+| 2026-12-06 | T8 card criado fica selecionado |  |
+| 2026-12-06 | T7 overlay de ajuda () |  |
+| 2026-12-06 | T10 drawer: datas e status de salvamento |  |
+| 2026-12-06 | T9 dica de board vazio |  |
+| 2026-12-06 | T11 refetch de projetos com slug desconhecido |  |

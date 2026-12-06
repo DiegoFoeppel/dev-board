@@ -36,6 +36,7 @@ Abra http://localhost:5173. Build de produção local: `npm run build && npm sta
 | `Enter` | Abre o card selecionado |
 | `/` | Foca o filtro de texto |
 | `[` | Recolhe/expande a sidebar |
+| `?` | Mostra a ajuda de atalhos |
 | `Esc` | Fecha drawer/modal |
 
 Atalhos são ignorados enquanto você digita em um campo.

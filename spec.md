@@ -27,7 +27,7 @@ Uso: **single-user, local** (sem autenticação). Roda em `localhost` contra um 
 - **`title`**: curto e acionável (ex: *"Implementar ingestão GTFS ETUFOR"*).
 - **`type`**: `feature` | `bug` | `refactor` | `chore` | `docs` (tag visual discreta).
 - **`priority`**: `low` | `medium` | `high`.
-- **`branchName`** (opcional): botão de 1 clique que copia `git checkout -b <branchName>`. Validar com regex de ref Git segura (`^[A-Za-z0-9._/-]+$`, sem `..`, sem começar com `-`) para o comando copiado nunca ser perigoso.
+- **`branchName`** (opcional): botão de 1 clique (na face do card e no drawer) que copia `git checkout -b <branchName>`. Validar com regex de ref Git segura (`^[A-Za-z0-9._/-]+$`, sem `..`, sem começar com `-`) para o comando copiado nunca ser perigoso.
 - **`checklist`**: sub-tasks `{ id, text, done }`; a face do card mostra `2/3`.
 - **`notes`**: Markdown renderizado (sem HTML cru — sanitizar).
 - **`completedAt`**: preenchido ao entrar em `done`, **limpo (`null`) ao sair de `done`**.
@@ -38,7 +38,7 @@ Uso: **single-user, local** (sem autenticação). Roda em `localhost` contra um 
   - `C` ou `N`: modal rápido de criação (coluna `todo`). `Enter` salva e fecha; `Shift+Enter` salva e abre o próximo.
   - `1`/`2`/`3`/`4` com card selecionado ou sob hover: move para `backlog`/`todo`/`doing`/`done`.
   - `/`: foca o filtro de texto. `Esc`: fecha drawer/modal.
-  - `[`: recolhe/expande a sidebar.
+  - `[`: recolhe/expande a sidebar. `?`: ajuda de atalhos.
 - Seleção de card por teclado (setas/`J`/`K`) é desejável para que `1–4` funcione sem mouse.
 
 ### 4.4. Header do board
