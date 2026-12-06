@@ -15,10 +15,11 @@ import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } 
 import { CSS } from "@dnd-kit/utilities";
 import { memo, useMemo, useState } from "react";
 import { STATUSES, STATUS_LABELS, type Status } from "@shared/constants";
-import { checklistProgress, groupByStatus, isWipExceeded, visibleToFullIndex } from "@shared/rules";
+import { checkoutCommand, checklistProgress, groupByStatus, isWipExceeded, visibleToFullIndex } from "@shared/rules";
 import type { CardDTO } from "@shared/schemas";
 import { cn } from "../lib/cn";
-import { PRIORITY_STYLES, TypeTag } from "./ui";
+import { showToast } from "../lib/toast";
+import { copyText, PRIORITY_STYLES, TypeTag } from "./ui";
 
 type Items = Record<Status, number[]>;
 const toItems = (cards: CardDTO[]): Items => {
@@ -240,7 +241,23 @@ function CardView({ card, selected, overlay, onOpen }: { card: CardDTO; selected
             ☑ {cl.done}/{cl.total}
           </span>
         )}
-        {card.branchName && <span className="max-w-full truncate font-mono">⎇ {card.branchName}</span>}
+        {card.branchName && (
+          <button
+            type="button"
+            title={`Copiar: ${checkoutCommand(card.branchName)}`}
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={async (e) => {
+              e.stopPropagation();
+              const cmd = checkoutCommand(card.branchName!);
+              const ok = await copyText(cmd);
+              showToast(ok ? `Copiado: ${cmd}` : "Falha ao copiar", ok ? "info" : "error");
+            }}
+            className="flex max-w-full items-center gap-1 rounded px-1 font-mono hover:bg-accent hover:text-foreground"
+          >
+            <span className="truncate">⎇ {card.branchName}</span>
+            <span aria-hidden>⧉</span>
+          </button>
+        )}
       </div>
     </div>
   );
