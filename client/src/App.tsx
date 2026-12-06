@@ -8,7 +8,7 @@ import { CardDrawer } from "./components/CardDrawer";
 import { NewCardModal } from "./components/NewCardModal";
 import { ProjectDialog } from "./components/ProjectDialog";
 import { Sidebar } from "./components/Sidebar";
-import { Button, Toaster } from "./components/ui";
+import { Button, Kbd, Toaster } from "./components/ui";
 import { useBoard, useBoardActions, useHashSlug, useProjects, useStoredState } from "./lib/hooks";
 
 export function App() {
@@ -167,6 +167,11 @@ function BoardPage({ slug, onEditProject }: { slug: string; onEditProject: () =>
         onEdit={onEditProject}
         onHelp={() => setHelp(true)}
       />
+      {data.cards.length === 0 && (
+        <p className="px-5 pb-3 text-[12px] text-muted">
+          Board vazio. Pressione <Kbd>C</Kbd> para criar o primeiro card ou <Kbd>?</Kbd> para ver os atalhos.
+        </p>
+      )}
       <Board
         allCards={data.cards}
         visible={visible}
