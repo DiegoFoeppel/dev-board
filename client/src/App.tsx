@@ -18,6 +18,12 @@ export function App() {
   const [dialog, setDialog] = useState<"new" | "edit" | null>(null);
 
   const list = projects.data ?? [];
+  // slug na URL que ainda não está na lista (ex.: projeto criado fora desta aba): refaz o fetch uma vez
+  const missing = !!hashSlug && !!projects.data && !list.some((p) => p.slug === hashSlug);
+  const { refetch } = projects;
+  useEffect(() => {
+    if (missing) void refetch();
+  }, [missing, hashSlug, refetch]);
   const slug = hashSlug && list.some((p) => p.slug === hashSlug) ? hashSlug : (list[0]?.slug ?? null);
 
   useEffect(() => {
