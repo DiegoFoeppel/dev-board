@@ -4,15 +4,18 @@ import { migrate } from "drizzle-orm/pglite/migrator";
 import path from "node:path";
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
 import { createApp } from "./app";
 import type { Db } from "./db";
 import * as schema from "./db/schema";
 
 let app: ReturnType<typeof createApp>;
+let testDb: ReturnType<typeof drizzle<typeof schema>>;
 
 beforeEach(async () => {
   const client = new PGlite();
   const db = drizzle(client, { schema });
+  testDb = db;
   await migrate(db, { migrationsFolder: path.join(import.meta.dirname, "db/migrations") });
   app = createApp(db as unknown as Db);
 });
@@ -159,5 +162,49 @@ describe("reorder", () => {
 
   it("reorder não confunde 'reorder' com :id", async () => {
     expect((await request(app).patch("/api/cards/reorder").send({})).status).toBe(400);
+  });
+});
+
+describe("hideOldDone (com card realmente antigo)", () => {
+  it("esconde done > 7 dias, mantém recente, e counts continuam completos", async () => {
+    const p = await mkProject();
+    const oldC = await mkCard(p.slug, { title: "velho", status: "done" });
+    const newC = await mkCard(p.slug, { title: "novo", status: "done" });
+    await testDb
+      .update(schema.cards)
+      .set({ completedAt: new Date(Date.now() - 10 * 86_400_000) })
+      .where(eq(schema.cards.id, oldC.id));
+    const hidden = await board(p.slug, "?hideOldDone=true");
+    expect(hidden.cards.map((c) => c.id)).toEqual([newC.id]);
+    expect(hidden.counts.done).toBe(2);
+    expect((await board(p.slug, "?hideOldDone=false")).cards).toHaveLength(2);
+    expect((await request(app).get(`/api/projects/${p.slug}/cards?hideOldDone=abc`)).status).toBe(400);
+  });
+});
+
+describe("erros", () => {
+  it("404 ao criar card em slug inexistente e em rota desconhecida", async () => {
+    expect((await request(app).post("/api/projects/nao-existe/cards").send({ title: "x" })).status).toBe(404);
+    const r = await request(app).get("/api/nope");
+    expect(r.status).toBe(404);
+    expect(r.body.error.code).toBe("not_found");
+  });
+  it("400 para JSON inválido e id inválido", async () => {
+    const bad = await request(app).post("/api/projects").set("Content-Type", "application/json").send("{oops");
+    expect(bad.status).toBe(400);
+    expect(bad.body.error.code).toBe("bad_json");
+    expect((await request(app).patch("/api/cards/abc").send({ title: "x" })).status).toBe(400);
+  });
+  it("reorder com card de outro projeto → 409 sem alterar nada", async () => {
+    const a = await mkProject("A");
+    const b = await mkProject("B");
+    const ca = await mkCard(a.slug, { title: "a" });
+    const cb = await mkCard(b.slug, { title: "b" });
+    const res = await request(app)
+      .patch("/api/cards/reorder")
+      .send({ columns: [{ status: "doing", cardIds: [ca.id, cb.id] }, { status: "todo", cardIds: [] }] });
+    expect(res.status).toBe(409);
+    expect((await board(a.slug)).cards[0]).toMatchObject({ status: "todo" });
+    expect((await board(b.slug)).cards[0]).toMatchObject({ status: "todo" });
   });
 });
